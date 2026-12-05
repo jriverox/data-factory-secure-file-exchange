@@ -13,6 +13,8 @@ var roleStorageBlobDataContributor = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 var roleStorageBlobDataOwner = 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b'
 var roleStorageQueueDataContributor = '974c5e8b-45b9-4653-ba55-5f855dd0fb88'
 var roleStorageTableDataContributor = '0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3'
+var roleStorageTableDataReader = '76199698-9eea-4c19-bc75-cec21354c6b6'
+var roleServiceBusDataSender = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
 var roleKeyVaultCryptoUser = '12338af0-0e69-4776-bea7-57ae8d297424'
 var roleKeyVaultAdministrator = '00482a5a-887f-4fb3-b363-3b7fe8e74483'
 var roleServiceBusDataReceiver = '4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0'
@@ -37,6 +39,13 @@ module storageData 'modules/storage-data.bicep' = {
   name: 'storage-data'
   params: {
     sfx: sfx
+    location: location
+  }
+}
+
+module logicApps 'modules/logicapps.bicep' = {
+  name: 'logicapps'
+  params: {
     location: location
   }
 }
@@ -128,6 +137,28 @@ resource storageDataRef 'Microsoft.Storage/storageAccounts@2023-01-01' existing 
   name: 'stpocdata${sfx}'
 }
 
+// ---------- RBAC: Logic Apps ----------
+
+resource rbacLaConfigTableReader 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(storageDataRef.id, 'la-config-table-reader')
+  scope: storageDataRef
+  properties: {
+    principalId: logicApps.outputs.laConfigPrincipalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roleStorageTableDataReader)
+  }
+}
+
+resource rbacLaEncoladoSbSender 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(resourceGroup().id, 'la-encolado-sb-sender', sfx)
+  scope: resourceGroup()
+  properties: {
+    principalId: logicApps.outputs.laEncoladoPrincipalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roleServiceBusDataSender)
+  }
+}
+
 // ---------- RBAC: usuario que despliega (para poder seguir trabajando a mano) ----------
 
 resource rbacDeployerKvAdmin 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
@@ -180,6 +211,8 @@ resource rbacDeployerKvCrypto 'Microsoft.Authorization/roleAssignments@2022-04-0
   }
 }
 
+output laConfigName string = logicApps.outputs.laConfigName
+output laEncoladoName string = logicApps.outputs.laEncoladoName
 output storageDataName string = storageData.outputs.name
 output storageSftpName string = storageSftp.outputs.name
 output storageFuncName string = storageFunc.outputs.name
