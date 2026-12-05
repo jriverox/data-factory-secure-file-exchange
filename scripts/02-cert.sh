@@ -50,6 +50,7 @@ az keyvault certificate import \
   -o none
 
 mkdir -p "$REPO_ROOT/test-data"
+rm -f "$REPO_ROOT/test-data/compartido.pem"
 az keyvault certificate download \
   --vault-name "$KV_NAME" \
   --name "$CERT_NAME" \
