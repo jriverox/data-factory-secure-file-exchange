@@ -1,0 +1,26 @@
+# Secretos y material criptográfico: nunca al repo
+*.pfx
+*.key
+*.pem.key
+local.settings.json
+
+# Salidas de scripts / despliegues
+out/
+
+# Datos de prueba generados (archivos de ejemplo cifrados, SHA-256, etc.)
+test-data/*
+!test-data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Azure Functions Core Tools
+function/.python_packages/
+function/bin/
+function/obj/
+
+# macOS
+.DS_Store
